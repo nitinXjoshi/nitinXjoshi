@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="200" viewBox="0 0 1200 200">
-<defs><linearGradient id="fw" x1="0" x2="1"><stop offset="0" stop-color="#00f0ff"/><stop offset="0.5" stop-color="#ff2bd6"/><stop offset="1" stop-color="#b026ff"/></linearGradient>
-<filter id="fg"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<style>.ft{font:700 22px 'JetBrains Mono','Fira Code','SF Mono',Menlo,Consolas,monospace;fill:#fff;text-anchor:middle;letter-spacing:4px;animation:p 3s ease-in-out infinite} @keyframes p{50%{opacity:.5}}</style></defs>
-<path fill="url(#fw)" fill-opacity="0.25"><animate attributeName="d" values="M0 110 C300 70 300 150 600 110 S900 70 1200 110 V200 H0Z;M0 110 C300 150 300 70 600 110 S900 150 1200 110 V200 H0Z;M0 110 C300 70 300 150 600 110 S900 70 1200 110 V200 H0Z" dur="7s" repeatCount="indefinite"/></path>
-<path fill="url(#fw)" fill-opacity="0.4"><animate attributeName="d" values="M0 125 C300 155 300 95 600 125 S900 155 1200 125 V200 H0Z;M0 125 C300 95 300 155 600 125 S900 95 1200 125 V200 H0Z;M0 125 C300 155 300 95 600 125 S900 155 1200 125 V200 H0Z" dur="5s" repeatCount="indefinite"/></path>
-<path fill="#140534" fill-opacity="1"><animate attributeName="d" values="M0 140 C300 115 300 165 600 140 S900 115 1200 140 V200 H0Z;M0 140 C300 165 300 115 600 140 S900 165 1200 140 V200 H0Z;M0 140 C300 115 300 165 600 140 S900 115 1200 140 V200 H0Z" dur="6s" repeatCount="indefinite"/></path>
-<text x="600" y="185" class="ft" filter="url(#fg)">THANKS FOR VISITING ✦ KEEP SHIPPING</text>
-</svg>
