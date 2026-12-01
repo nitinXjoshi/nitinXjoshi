@@ -264,115 +264,68 @@ def heading(title, sub):
 
 # ------------------------------------------------------------------ hero
 def render_hero():
-    H = 440
+    H = 400
     img = base64.b64encode(open(os.path.join(ASSETS, "src", "rider.webp"), "rb").read()).decode()
-    # artwork centered and shown whole (source is 673x1200); sword runs hilt -> tip
-    iw = 270
-    ih = iw * 1200 / 673
-    ix, iy = (W - iw) / 2, -8
+    # artwork placement (source is 673x1200); the sword runs from the hilt to the tip
+    ix, iy, iw = 594, -28, 246
     s = iw / 673
     hilt, tip = (ix + 258 * s, iy + 318 * s), (ix + 300 * s, iy + 18 * s)
-    cx, cy = W / 2, 290            # name baseline centre / orbit centre
-    name = "NITIN JOSHI"
-
-    # extruded depth layers: each shifts with the sway so the name reads as a 3D slab
-    depth = 9
-    layers = "".join(
-        f'<use href="#nm" fill="none" stroke="{c}" stroke-width="1.1"><animateTransform attributeName="transform" type="translate" '
-        f'values="{-k*.9:.1f} {k*.8:.1f};{k*.9:.1f} {k*.8:.1f};{-k*.9:.1f} {k*.8:.1f}" dur="9s" repeatCount="indefinite" '
-        f'calcMode="spline" keyTimes="0;.5;1" keySplines=".45 0 .55 1;.45 0 .55 1"/></use>'
-        for k, c in ((k, f"#{int(60 + 150 * (1 - k / depth)):02x}{int(60 + 150 * (1 - k / depth)):02x}{int(70 + 150 * (1 - k / depth)):02x}")
-                     for k in range(depth, 0, -1)))
-
+    name = "Nitin Joshi"
+    letters = "".join(
+        f'<tspan fill-opacity="0">{escape(ch)}<animate attributeName="fill-opacity" from="0" to="1" '
+        f'begin="{.25 + i * .07:.2f}s" dur=".5s" fill="freeze"/></tspan>' for i, ch in enumerate(name))
     embers = "".join(
         f'<circle cx="{x}" cy="{H+4}" r="{r}" fill="#fff"><animate attributeName="cy" values="{H+4};{yt}" dur="{d}s" begin="{b}s" repeatCount="indefinite"/>'
-        f'<animate attributeName="opacity" values="0;.8;0" dur="{d}s" begin="{b}s" repeatCount="indefinite"/></circle>'
-        for x, r, yt, d, b in [(120, 1.1, 80, 9, 0), (210, .8, 40, 11, 2), (300, 1.3, 120, 8, 4), (380, .9, 30, 12, 1),
-                               (470, 1.2, 90, 10, 3), (560, .7, 50, 9, 6), (640, .9, 140, 13, 5), (720, 1, 60, 9.5, 7),
-                               (780, .8, 110, 10.5, 2.5), (60, 1, 150, 12, 4.5)])
-
-    rx, ry = 330, 46
-    orbit = f"M{cx+rx},{cy-30} A{rx},{ry} 0 0 1 {cx-rx},{cy-30} A{rx},{ry} 0 0 1 {cx+rx},{cy-30}"
-    back_arc = f"M{cx-rx},{cy-30} A{rx},{ry} 0 0 1 {cx+rx},{cy-30}"
-    front_arc = f"M{cx+rx},{cy-30} A{rx},{ry} 0 0 1 {cx-rx},{cy-30}"
-
-    def orbit_dot(front):
-        vis = "1;1;0;0" if front else "0;0;1;1"
-        return (f'<circle r="4" fill="#fff" filter="url(#glow)"><animateMotion dur="7s" repeatCount="indefinite" path="{orbit}"/>'
-                f'<animate attributeName="opacity" values="{vis}" keyTimes="0;.5;.5;1" dur="7s" calcMode="discrete" repeatCount="indefinite"/></circle>')
-
+        f'<animate attributeName="opacity" values="0;.7;0" dur="{d}s" begin="{b}s" repeatCount="indefinite"/></circle>'
+        for x, r, yt, d, b in [(520, 1.1, 60, 9, 0), (585, .8, 30, 11, 2), (640, 1.3, 90, 8, 4), (700, .9, 20, 12, 1),
+                               (760, 1.2, 70, 10, 3), (805, .7, 40, 9, 6), (560, .9, 110, 13, 5), (735, 1, 50, 9.5, 7)])
     body = f'''
 <defs>
   <clipPath id="card"><rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="22"/></clipPath>
-  <linearGradient id="sideL" x1="0" x2="1"><stop offset="0" stop-color="#000"/><stop offset=".25" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
-  <linearGradient id="sideR" x1="1" x2="0"><stop offset="0" stop-color="#000"/><stop offset=".25" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
-  <linearGradient id="fadeB" x1="0" y1="0" x2="0" y2="1"><stop offset=".86" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".9"/></linearGradient>
-  <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e5e5ea"/><stop offset="1" stop-color="#8e8e93"/></linearGradient>
+  <linearGradient id="fadeL" x1="0" x2="1"><stop offset="0" stop-color="#000"/><stop offset=".25" stop-color="#000" stop-opacity="0"/></linearGradient>
+  <linearGradient id="fadeB" x1="0" y1="0" x2="0" y2="1"><stop offset=".9" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></linearGradient>
+  <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a1a1a6"/></linearGradient>
   <linearGradient id="sheen" x1="0" x2="1">
     <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    <animateTransform attributeName="gradientTransform" type="translate" values="-1.2 0;1.2 0;1.2 0" keyTimes="0;.3;1" dur="6s" begin="2s" repeatCount="indefinite"/>
+    <animateTransform attributeName="gradientTransform" type="translate" values="-1.2 0;1.2 0;1.2 0" keyTimes="0;.3;1" dur="6s" begin="1.6s" repeatCount="indefinite"/>
   </linearGradient>
-  <linearGradient id="ring" x1="0" x2="1"><stop offset="0" stop-color="#0a84ff" stop-opacity="0"/><stop offset=".5" stop-color="#bf5af2"/><stop offset="1" stop-color="#ff9f0a" stop-opacity="0"/></linearGradient>
-  <radialGradient id="halo"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rule" x1="0" x2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset=".5" stop-color="#bf5af2"/><stop offset="1" stop-color="#ff9f0a"/></linearGradient>
+  <radialGradient id="halo"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   <linearGradient id="gleam" gradientUnits="userSpaceOnUse" x1="{hilt[0]:.1f}" y1="{hilt[1]:.1f}" x2="{tip[0]:.1f}" y2="{tip[1]:.1f}">
     <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".08" stop-color="#fff" stop-opacity=".95"/><stop offset=".16" stop-color="#fff" stop-opacity="0"/>
     <animateTransform attributeName="gradientTransform" type="translate" values="0 0;{tip[0]-hilt[0]:.1f} {tip[1]-hilt[1]:.1f};{tip[0]-hilt[0]:.1f} {tip[1]-hilt[1]:.1f}" keyTimes="0;.25;1" dur="5s" begin="1s" repeatCount="indefinite"/>
   </linearGradient>
   <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
-  <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <filter id="shadow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
-  <!-- liquid warp: animated turbulence displaces the whole name; big surge on intro + every few seconds -->
-  <filter id="warp" x="-10%" y="-40%" width="120%" height="180%">
-    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.018" numOctaves="1" seed="7" result="n">
-      <animate attributeName="baseFrequency" values="0.006 0.018;0.009 0.026;0.006 0.018" dur="10s" repeatCount="indefinite"/>
-    </feTurbulence>
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="60" xChannelSelector="R" yChannelSelector="G">
-      <animate attributeName="scale" values="70;9" dur="1.6s" begin="0s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .2 1"/>
-      <animate attributeName="scale" values="9;9;34;9;9" keyTimes="0;.78;.82;.88;1" dur="7s" begin="1.6s" repeatCount="indefinite"/>
-    </feDisplacementMap>
-  </filter>
-  <text id="nm" x="{cx}" y="{cy}" text-anchor="middle" class="name">{name}</text>
+  <filter id="focus" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="14">
+    <animate attributeName="stdDeviation" values="14;0" dur="1.3s" begin=".1s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .2 1"/></feGaussianBlur></filter>
 </defs>
 <g clip-path="url(#card)">
   <rect width="{W}" height="{H}" fill="#000"/>
-  <circle cx="{tip[0]:.1f}" cy="{tip[1]+60:.1f}" r="230" fill="url(#halo)"><animate attributeName="r" values="200;260;200" dur="8s" repeatCount="indefinite"/></circle>
-  {embers}
-  <!-- orbit: back half sits behind the rider -->
-  <path d="{back_arc}" fill="none" stroke="url(#ring)" stroke-width="1.4" opacity=".55"/>
-  {orbit_dot(False)}
-  <g class="art"><image href="data:image/webp;base64,{img}" x="{ix:.1f}" y="{iy}" width="{iw}" height="{ih:.0f}"/></g>
+  <circle cx="{tip[0]+10:.1f}" cy="160" r="200" fill="url(#halo)"><animate attributeName="r" values="180;230;180" dur="8s" repeatCount="indefinite"/></circle>
+  <g class="art"><image href="data:image/webp;base64,{img}" x="{ix}" y="{iy}" width="{iw}" height="{iw*1200/673:.0f}"/></g>
   <line x1="{hilt[0]:.1f}" y1="{hilt[1]:.1f}" x2="{tip[0]:.1f}" y2="{tip[1]:.1f}" stroke="url(#gleam)" stroke-width="5" stroke-linecap="round" filter="url(#soft)"/>
   <line x1="{hilt[0]:.1f}" y1="{hilt[1]:.1f}" x2="{tip[0]:.1f}" y2="{tip[1]:.1f}" stroke="url(#gleam)" stroke-width="1.6" stroke-linecap="round"/>
-  <rect x="{ix-12:.1f}" y="0" width="95" height="{H}" fill="url(#sideL)"/>
-  <rect x="{ix+iw-83:.1f}" y="0" width="95" height="{H}" fill="url(#sideR)"/>
-  <rect x="0" y="0" width="{ix-11:.1f}" height="{H}" fill="#000"/>
-  <rect x="{ix+iw+11:.1f}" y="0" width="{W-ix-iw:.1f}" height="{H}" fill="#000"/>
-  <rect width="{W}" height="{H}" fill="url(#fadeB)"/>
-  <!-- name: shadow for legibility, extruded 3D slab, warped face, RGB split on surges -->
-  <g class="sway">
-    <g filter="url(#warp)">
-      {layers}
-      <use href="#nm" fill="none" stroke="#ff375f" stroke-width="2" class="rgb r"/>
-      <use href="#nm" fill="none" stroke="#64d2ff" stroke-width="2" class="rgb c"/>
-      <use href="#nm" fill="#ffffff" fill-opacity=".10" stroke="url(#face)" stroke-width="2.2"/>
-      <use href="#nm" fill="url(#sheen)" fill-opacity=".35" stroke="url(#sheen)" stroke-width="2.4"/>
-    </g>
-  </g>
-  <!-- orbit: front half passes over the rider and the name -->
-  <path d="{front_arc}" fill="none" stroke="url(#ring)" stroke-width="1.6" opacity=".9"/>
-  {orbit_dot(True)}
+  <rect x="0" y="0" width="{ix}" height="{H}" fill="#000"/>
+  <rect x="{ix-1}" y="0" width="{W-ix+1}" height="{H}" fill="url(#fadeL)"/>
+  <rect x="{ix-40}" y="0" width="{W-ix+40}" height="{H}" fill="url(#fadeB)"/>
+  {embers}
 </g>
+<g filter="url(#focus)">
+  <text x="46" y="218" class="name" fill="url(#silver)">{letters}</text>
+</g>
+<text x="46" y="218" class="name" fill="url(#sheen)" opacity=".55">{escape(name)}</text>
+<rect x="48" y="246" width="0" height="3" rx="1.5" fill="url(#rule)">
+  <animate attributeName="width" from="0" to="120" begin="1.1s" dur="1.1s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .2 1"/>
+</rect>
+<circle cx="48" cy="247.5" r="3.5" fill="#fff" opacity="0">
+  <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="3.5s" begin="2.4s" repeatCount="indefinite"/>
+  <animate attributeName="cx" values="48;168" dur="3.5s" begin="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .55 1"/>
+</circle>
 <rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="22" fill="none" stroke="{PANEL_LINE}"/>
 '''
-    style = f'''.name{{font-size:86px;font-weight:800;letter-spacing:4px}}
-.art{{animation:drift 20s ease-in-out infinite alternate;transform-origin:{cx}px 220px}}
-@keyframes drift{{from{{transform:scale(1)}}to{{transform:scale(1.04) translateY(-4px)}}}}
-.sway{{animation:sway 9s ease-in-out infinite;transform-origin:{cx}px {cy-30}px}}
-@keyframes sway{{0%,100%{{transform:perspective(800px) rotateY(-9deg) rotateX(4deg)}}50%{{transform:perspective(800px) rotateY(9deg) rotateX(-2deg)}}}}
-.rgb{{opacity:0;mix-blend-mode:screen}}
-.r{{animation:rs 7s 1.6s infinite}} .c{{animation:cs 7s 1.6s infinite}}
-@keyframes rs{{0%,77%,90%,100%{{opacity:0;transform:none}}80%{{opacity:.85;transform:translate(-6px,1px)}}85%{{opacity:.6;transform:translate(4px,-1px)}}}}
-@keyframes cs{{0%,77%,90%,100%{{opacity:0;transform:none}}80%{{opacity:.85;transform:translate(6px,-1px)}}85%{{opacity:.6;transform:translate(-4px,1px)}}}}'''
+    style = '''.name{font-size:72px;font-weight:700;letter-spacing:-2.8px}
+.art{animation:drift 22s ease-in-out infinite alternate;transform-origin:717px 200px}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.05) translateY(-6px)}}'''
     return svg(W, H, body, style)
 
 
