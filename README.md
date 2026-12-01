@@ -1,11 +1,11 @@
 <div align="center">
-<img src="./assets/hero.svg?v=75bbea8" width="100%" alt="Nitin Joshi"/>
-<a href="https://github.com/nitinXjoshi?tab=repositories"><img src="./assets/btn-github.svg?v=75bbea8" width="32.4%" alt="GitHub — @nitinXjoshi"/></a>
-<a href="https://leetcode.com/u/Nitin_Joshi77/"><img src="./assets/btn-leetcode.svg?v=75bbea8" width="32.4%" alt="LeetCode — @Nitin_Joshi77"/></a>
-<a href="https://linkedin.com/in/nitin-joshi-73b180317"><img src="./assets/btn-linkedin.svg?v=75bbea8" width="32.4%" alt="LinkedIn — Connect"/></a>
+<img src="./assets/hero.svg?v=6d15f26" width="100%" alt="Nitin Joshi"/>
+<a href="https://github.com/nitinXjoshi?tab=repositories"><img src="./assets/btn-github.svg?v=6d15f26" width="32.4%" alt="GitHub — @nitinXjoshi"/></a>
+<a href="https://leetcode.com/u/Nitin_Joshi77/"><img src="./assets/btn-leetcode.svg?v=6d15f26" width="32.4%" alt="LeetCode — @Nitin_Joshi77"/></a>
+<a href="https://linkedin.com/in/nitin-joshi-73b180317"><img src="./assets/btn-linkedin.svg?v=6d15f26" width="32.4%" alt="LinkedIn — Connect"/></a>
 <img src="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Ftime.now%2Fdeveloper%2Fapi%2Ftimezone%2FAsia%2FKolkata&search=T(%5Cd%5Cd%3A%5Cd%5Cd)&replace=%241&label=Local%20time%20%C2%B7%20IST&style=for-the-badge&labelColor=1c1c1e&color=2c2c2e&cacheSeconds=60" alt="My local time (IST)"/>
 <img src="https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Ftime.now%2Fdeveloper%2Fapi%2Ftimezone%2FAsia%2FKolkata&search=(%5Cd%7B4%7D)-(%5Cd%5Cd)-(%5Cd%5Cd)T&replace=%243%2F%242%2F%241&label=Date&style=for-the-badge&labelColor=1c1c1e&color=2c2c2e&cacheSeconds=60" alt="Today's date (IST)"/>
-<a href="https://leetcode.com/u/Nitin_Joshi77/"><img src="./assets/leetcode.svg?v=75bbea8" width="100%" alt="LeetCode metrics: problems solved by difficulty, acceptance rate, contest rating trend, active days, top topics, recently solved problems and languages"/></a>
-<a href="https://github.com/nitinXjoshi?tab=repositories"><img src="./assets/github.svg?v=75bbea8" width="100%" alt="GitHub metrics: contributions, streak, repositories, weekly rhythm, most active repositories, contribution calendar and languages"/></a>
+<a href="https://leetcode.com/u/Nitin_Joshi77/"><img src="./assets/leetcode.svg?v=6d15f26" width="100%" alt="LeetCode metrics: problems solved by difficulty, acceptance rate, contest rating trend, active days, top topics, recently solved problems and languages"/></a>
+<a href="https://github.com/nitinXjoshi?tab=repositories"><img src="./assets/github.svg?v=6d15f26" width="100%" alt="GitHub metrics: contributions, streak, repositories, weekly rhythm, most active repositories, contribution calendar and languages"/></a>
 <sub>Metrics refresh daily · clock updates every few minutes</sub>
 </div>
