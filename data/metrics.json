@@ -6,7 +6,7 @@
   "repos": 11,
   "stars": 0,
   "forks": 1,
-  "commits": 59,
+  "commits": 61,
   "prs": 4,
   "issues": 1,
   "reviews": 0,
@@ -21,19 +21,19 @@
     10
    ],
    [
-    "SerpAPI",
-    6
+    "nitinXjoshi",
+    7
    ],
    [
-    "nitinXjoshi",
-    5
+    "SerpAPI",
+    6
    ],
    [
     "Fake-News-detection-Machine-learning-model",
     4
    ]
   ],
-  "contributions": 76,
+  "contributions": 78,
   "languages": [
    [
     "JavaScript",
@@ -1531,7 +1531,7 @@
    ],
    [
     "2026-12-01",
-    4
+    6
    ]
   ]
  },

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the profile SVGs: hero, link buttons, LeetCode + GitHub metrics, calendar.
+"""Render the profile SVGs: hero, link buttons, LeetCode panel, GitHub panel.
 
 Fetches live numbers from the GitHub GraphQL API (needs GITHUB_TOKEN) and the
 public LeetCode GraphQL endpoint. Whatever cannot be fetched falls back to the
@@ -16,9 +16,6 @@ GH_USER, LC_USER = "nitinXjoshi", "Nitin_Joshi77"
 
 FONT = "-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue',Inter,Arial,sans-serif"
 BG, TILE, TXT, MUTED, HAIR = "#000000", "#141416", "#f5f5f7", "#86868b", "#2a2a2d"
-W, G = 1200, 16
-HALF = (W - G) / 2
-PALETTE = ["#0a84ff", "#bf5af2", "#ff9f0a", "#30d158", "#ff375f", "#64d2ff"]
 
 
 # ------------------------------------------------------------------ data
@@ -143,7 +140,19 @@ def streaks(days):
     return current, longest
 
 
-# ------------------------------------------------------------------ svg helpers
+# ------------------------------------------------------------------ layout
+# Everything is drawn at GitHub's README content width (~840px) so it renders 1:1:
+# no down-scaling, no squeezed text. Each section is one bordered panel.
+W = 840            # panel width
+P = 20             # panel padding
+G = 12             # gap between tiles
+IW = W - 2 * P     # inner width
+HALF = (IW - G) / 2
+THIRD = (IW - 2 * G) / 3
+PANEL, PANEL_LINE = "#000000", "#2c2c2e"
+TILE_LINE = "#232326"
+PALETTE = ["#0a84ff", "#bf5af2", "#ff9f0a", "#30d158", "#ff375f", "#64d2ff"]
+
 GRADS = ('<defs>'
          '<linearGradient id="lcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd60a"/><stop offset="1" stop-color="#ff9f0a"/></linearGradient>'
          '<linearGradient id="blu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#64d2ff"/><stop offset="1" stop-color="#0a84ff"/></linearGradient>'
@@ -153,28 +162,35 @@ GRADS = ('<defs>'
          '<linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9f0a" stop-opacity=".28"/><stop offset="1" stop-color="#ff9f0a" stop-opacity="0"/></linearGradient>'
          '</defs>')
 
-BASE_STYLE = f'''.sec{{font-size:48px;font-weight:700;fill:{TXT};letter-spacing:-1.4px}}
-.secsub{{font-size:21px;fill:{MUTED};letter-spacing:-.2px}}
-.lab{{font-size:19px;font-weight:600;fill:{TXT};letter-spacing:-.2px}}
-.huge{{font-size:104px;font-weight:700;letter-spacing:-4px}}
-.big{{font-size:72px;font-weight:700;letter-spacing:-2.6px}}
-.cap{{font-size:19px;fill:{MUTED};letter-spacing:-.2px}}
-.sm{{font-size:16px;fill:{MUTED}}} .smw{{font-size:16px;fill:{TXT}}} .r{{text-anchor:end}} .mid{{text-anchor:middle}}
-.fine{{font-size:14px;fill:#6e6e73}}
+BASE_STYLE = f'''.sec{{font-size:30px;font-weight:700;fill:{TXT};letter-spacing:-.9px}}
+.secsub{{font-size:13px;fill:{MUTED}}}
+.lab{{font-size:15px;font-weight:600;fill:{TXT};letter-spacing:-.2px}}
+.huge{{font-size:68px;font-weight:700;letter-spacing:-2.6px}}
+.big{{font-size:46px;font-weight:700;letter-spacing:-1.6px}}
+.cap{{font-size:14px;fill:{MUTED}}}
+.sm{{font-size:13px;fill:{MUTED}}} .smw{{font-size:13px;fill:{TXT}}} .r{{text-anchor:end}} .mid{{text-anchor:middle}}
+.fine{{font-size:12px;fill:#6e6e73}}
 .seg{{animation:grow 1.2s cubic-bezier(.2,.7,.2,1) both;transform-box:fill-box;transform-origin:left}}
 .col{{animation:rise 1.2s cubic-bezier(.2,.7,.2,1) both;transform-box:fill-box;transform-origin:bottom}}
 @keyframes grow{{from{{transform:scaleX(0)}}}} @keyframes rise{{from{{transform:scaleY(0)}}}}
 .draw{{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.2s .5s cubic-bezier(.4,0,.2,1) forwards}}
 @keyframes draw{{to{{stroke-dashoffset:0}}}}
 .pulse{{animation:pulse 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}}
-@keyframes pulse{{from{{transform:scale(1);opacity:.6}}to{{transform:scale(3.2);opacity:0}}}}'''
+@keyframes pulse{{from{{transform:scale(1);opacity:.6}}to{{transform:scale(3.2);opacity:0}}}}
+.c{{animation:fade .6s ease-out both}} @keyframes fade{{from{{opacity:0}}}}'''
 
 
 def svg(w, h, body, style=""):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
             f'<style>text{{font-family:{FONT}}}'
-            f'.up{{animation:up 1s cubic-bezier(.2,.7,.2,1) both}}'
-            f'@keyframes up{{from{{opacity:0;transform:translateY(18px)}}}}{style}</style>{body}</svg>')
+            f'.up{{animation:up .9s cubic-bezier(.2,.7,.2,1) both}}'
+            f'@keyframes up{{from{{opacity:0;transform:translateY(12px)}}}}{style}</style>{body}</svg>')
+
+
+def panel(h, body, style=BASE_STYLE):
+    """A full-width rounded panel with a hairline border; transparent outside the corners."""
+    frame = (f'<rect x=".5" y=".5" width="{W-1}" height="{h-1}" rx="22" fill="{PANEL}" stroke="{PANEL_LINE}"/>')
+    return svg(W, h, frame + GRADS + body, style)
 
 
 def fmt(n):
@@ -191,102 +207,125 @@ def short(s, n):
 
 def tile(x, y, w, h, inner, delay):
     return (f'<g class="up" style="animation-delay:{delay:.2f}s">'
-            f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="26" fill="{TILE}"/>{inner}</g>')
+            f'<rect x="{x+.5:.1f}" y="{y+.5}" width="{w-1:.1f}" height="{h-1}" rx="16" fill="{TILE}" stroke="{TILE_LINE}"/>{inner}</g>')
 
 
-def bar(x, y, w, frac, color, delay, h=6):
+def bar(x, y, w, frac, color, delay, h=5):
     full = max(w * frac, h)
     return (f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="{h/2}" fill="{HAIR}"/>'
             f'<rect x="{x:.1f}" y="{y}" width="{full:.1f}" height="{h}" rx="{h/2}" fill="{color}" class="seg" style="animation-delay:{delay:.2f}s"/>')
 
 
 def stat(x, y, w, h, label, big, cap, fill, delay, fine=None):
-    inner = (f'<text x="{x+40}" y="{y+58}" class="lab">{escape(label)}</text>'
-             f'<text x="{x+37}" y="{y+142}" class="big" fill="{fill}">{escape(big)}</text>'
-             f'<text x="{x+40}" y="{y+180}" class="cap">{escape(cap)}</text>')
+    inner = (f'<text x="{x+22:.1f}" y="{y+36}" class="lab">{escape(label)}</text>'
+             f'<text x="{x+20:.1f}" y="{y+94}" class="big" fill="{fill}">{escape(big)}</text>'
+             f'<text x="{x+22:.1f}" y="{y+120}" class="cap">{escape(cap)}</text>')
     if fine:
-        inner += f'<text x="{x+40}" y="{y+h-28}" class="fine">{escape(fine)}</text>'
+        inner += f'<text x="{x+22:.1f}" y="{y+h-20}" class="fine">{escape(fine)}</text>'
     return tile(x, y, w, h, inner, delay)
 
 
 def bar_list(x, y, w, h, label, items, color, delay, note=None):
-    inner = [f'<text x="{x+40}" y="{y+58}" class="lab">{escape(label)}</text>']
+    inner = [f'<text x="{x+22:.1f}" y="{y+36}" class="lab">{escape(label)}</text>']
     if note:
-        inner.append(f'<text x="{x+w-40}" y="{y+58}" class="sm r">{escape(note)}</text>')
+        inner.append(f'<text x="{x+w-22:.1f}" y="{y+36}" class="sm r">{escape(note)}</text>')
     mx = max((v for _, v in items), default=1) or 1
     for i, (name, v) in enumerate(items):
-        by = y + 104 + i * 44
-        inner.append(f'<text x="{x+40}" y="{by}" class="sm">{escape(short(name, 30))}</text>'
-                     f'<text x="{x+w-40}" y="{by}" class="smw r">{fmt(v)}</text>')
-        inner.append(bar(x + 40, by + 12, w - 80, v / mx, color, delay + .3 + i * .08, 5))
+        by = y + 70 + i * 36
+        inner.append(f'<text x="{x+22:.1f}" y="{by}" class="sm">{escape(short(name, 34))}</text>'
+                     f'<text x="{x+w-22:.1f}" y="{by}" class="smw r">{fmt(v)}</text>')
+        inner.append(bar(x + 22, by + 9, w - 44, v / mx, color, delay + .3 + i * .08, 4))
     return tile(x, y, w, h, "".join(inner), delay)
 
 
-def split_bar(y, label, items, delay, unit="%"):
+def split_bar(x, y, label, items, delay, unit="%"):
     tot = sum(v for _, v in items) or 1
     items = [kv for kv in items if kv[1] / tot >= 0.01][:6]
     tot = sum(v for _, v in items) or 1
-    inner, bx, bw = [f'<text x="40" y="{y+58}" class="lab">{escape(label)}</text>'], 40, W - 80
+    inner, bx, bw = [f'<text x="{x+22}" y="{y+36}" class="lab">{escape(label)}</text>'], x + 22, IW - 44
     for i, (name, v) in enumerate(items):
         seg = bw * v / tot
-        inner.append(f'<rect x="{bx:.1f}" y="{y+84}" width="{max(seg-3,2):.1f}" height="10" rx="5" fill="{PALETTE[i]}" '
+        inner.append(f'<rect x="{bx:.1f}" y="{y+52}" width="{max(seg-3,2):.1f}" height="8" rx="4" fill="{PALETTE[i]}" '
                      f'class="seg" style="animation-delay:{delay+.15+i*.08:.2f}s"/>')
         bx += seg
-    lx = 40
+    lx = x + 22
     for i, (name, v) in enumerate(items):
         text = f"{name} {100*v/tot:.0f}%" if unit == "%" else f"{name} {fmt(v)}"
-        inner.append(f'<circle cx="{lx+5}" cy="{y+131}" r="5" fill="{PALETTE[i]}"/>'
-                     f'<text x="{lx+18}" y="{y+137}" class="sm">{escape(text)}</text>')
-        lx += 48 + len(text) * 8.2
-    return tile(0, y, W, 172, "".join(inner), delay)
+        inner.append(f'<circle cx="{lx+4}" cy="{y+86}" r="4" fill="{PALETTE[i]}"/>'
+                     f'<text x="{lx+14}" y="{y+90.5}" class="sm">{escape(text)}</text>')
+        lx += 36 + len(text) * 7
+    return tile(x, y, IW, 108, "".join(inner), delay)
 
 
 def heading(title, sub):
-    return (f'<g class="up"><text x="4" y="62" class="sec">{escape(title)}</text>'
-            f'<text x="{W-4}" y="62" class="secsub r">{escape(sub)}</text></g>')
+    return (f'<g class="up"><text x="{P+2}" y="{P+32}" class="sec">{escape(title)}</text>'
+            f'<text x="{W-P-2}" y="{P+32}" class="secsub r">{escape(sub)}</text></g>')
 
 
 # ------------------------------------------------------------------ hero
 def render_hero():
-    W, H = 1200, 560
+    H = 300
     img = base64.b64encode(open(os.path.join(ASSETS, "src", "rider.webp"), "rb").read()).decode()
+    # artwork placement (source is 673x1200); the sword runs from the hilt to the tip
+    ix, iy, iw = 470, -14, 370
+    s = iw / 673
+    hilt, tip = (ix + 258 * s, iy + 318 * s), (ix + 300 * s, iy + 18 * s)
+    name = "Nitin Joshi"
+    letters = "".join(
+        f'<tspan fill-opacity="0">{escape(ch)}<animate attributeName="fill-opacity" from="0" to="1" '
+        f'begin="{.25 + i * .07:.2f}s" dur=".5s" fill="freeze"/></tspan>' for i, ch in enumerate(name))
+    embers = "".join(
+        f'<circle cx="{x}" cy="{H+4}" r="{r}" fill="#fff"><animate attributeName="cy" values="{H+4};{yt}" dur="{d}s" begin="{b}s" repeatCount="indefinite"/>'
+        f'<animate attributeName="opacity" values="0;.7;0" dur="{d}s" begin="{b}s" repeatCount="indefinite"/></circle>'
+        for x, r, yt, d, b in [(520, 1.1, 60, 9, 0), (585, .8, 30, 11, 2), (640, 1.3, 90, 8, 4), (700, .9, 20, 12, 1),
+                               (760, 1.2, 70, 10, 3), (805, .7, 40, 9, 6), (560, .9, 110, 13, 5), (735, 1, 50, 9.5, 7)])
     body = f'''
 <defs>
-  <linearGradient id="fadeL" x1="0" x2="1"><stop offset="0" stop-color="#000"/><stop offset=".55" stop-color="#000" stop-opacity="0"/></linearGradient>
-  <linearGradient id="fadeB" x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient>
-  <linearGradient id="fadeT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".12" stop-color="#000" stop-opacity="0"/></linearGradient>
-  <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#d2d2d7"/><stop offset="1" stop-color="#6e6e73"/>
-  </linearGradient>
+  <clipPath id="card"><rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="22"/></clipPath>
+  <linearGradient id="fadeL" x1="0" x2="1"><stop offset="0" stop-color="#000"/><stop offset=".08" stop-color="#000"/><stop offset=".62" stop-color="#000" stop-opacity="0"/></linearGradient>
+  <linearGradient id="fadeB" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient>
+  <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a1a1a6"/></linearGradient>
   <linearGradient id="sheen" x1="0" x2="1">
-    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-    <animateTransform attributeName="gradientTransform" type="translate" values="-1.2 0;1.2 0;1.2 0" keyTimes="0;.35;1" dur="7s" repeatCount="indefinite"/>
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    <animateTransform attributeName="gradientTransform" type="translate" values="-1.2 0;1.2 0;1.2 0" keyTimes="0;.3;1" dur="6s" begin="1.6s" repeatCount="indefinite"/>
   </linearGradient>
-  <clipPath id="frame"><rect x="560" y="0" width="640" height="{H}"/></clipPath>
+  <linearGradient id="rule" x1="0" x2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset=".5" stop-color="#bf5af2"/><stop offset="1" stop-color="#ff9f0a"/></linearGradient>
+  <radialGradient id="halo"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gleam" gradientUnits="userSpaceOnUse" x1="{hilt[0]:.1f}" y1="{hilt[1]:.1f}" x2="{tip[0]:.1f}" y2="{tip[1]:.1f}">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".08" stop-color="#fff" stop-opacity=".95"/><stop offset=".16" stop-color="#fff" stop-opacity="0"/>
+    <animateTransform attributeName="gradientTransform" type="translate" values="0 0;{tip[0]-hilt[0]:.1f} {tip[1]-hilt[1]:.1f};{tip[0]-hilt[0]:.1f} {tip[1]-hilt[1]:.1f}" keyTimes="0;.25;1" dur="5s" begin="1s" repeatCount="indefinite"/>
+  </linearGradient>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
+  <filter id="focus" x="-10%" y="-40%" width="120%" height="180%"><feGaussianBlur stdDeviation="14">
+    <animate attributeName="stdDeviation" values="14;0" dur="1.3s" begin=".1s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .2 1"/></feGaussianBlur></filter>
 </defs>
-<rect width="{W}" height="{H}" fill="{BG}"/>
-<g clip-path="url(#frame)">
-  <g class="art">
-    <image href="data:image/webp;base64,{img}" x="680" y="-30" width="520" height="927" preserveAspectRatio="xMidYMin slice" opacity=".62"/>
-  </g>
-  <rect x="560" y="0" width="120" height="{H}" fill="#000"/><rect x="679" y="0" width="521" height="{H}" fill="url(#fadeL)"/>
-  <rect x="560" y="0" width="640" height="{H}" fill="url(#fadeB)"/>
-  <rect x="560" y="0" width="640" height="{H}" fill="url(#fadeT)"/>
-  <rect x="1100" y="0" width="100" height="{H}" fill="url(#fadeL)" transform="rotate(180 1150 {H/2})"/>
+<g clip-path="url(#card)">
+  <rect width="{W}" height="{H}" fill="#000"/>
+  <circle cx="{tip[0]+10:.1f}" cy="120" r="200" fill="url(#halo)"><animate attributeName="r" values="180;230;180" dur="8s" repeatCount="indefinite"/></circle>
+  <g class="art"><image href="data:image/webp;base64,{img}" x="{ix}" y="{iy}" width="{iw}" height="{iw*1200/673:.0f}" opacity=".7"/></g>
+  <line x1="{hilt[0]:.1f}" y1="{hilt[1]:.1f}" x2="{tip[0]:.1f}" y2="{tip[1]:.1f}" stroke="url(#gleam)" stroke-width="5" stroke-linecap="round" filter="url(#soft)"/>
+  <line x1="{hilt[0]:.1f}" y1="{hilt[1]:.1f}" x2="{tip[0]:.1f}" y2="{tip[1]:.1f}" stroke="url(#gleam)" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="0" y="0" width="{ix}" height="{H}" fill="#000"/>
+  <rect x="{ix-1}" y="0" width="{W-ix+1}" height="{H}" fill="url(#fadeL)"/>
+  <rect x="{ix-40}" y="0" width="{W-ix+40}" height="{H}" fill="url(#fadeB)"/>
+  {embers}
 </g>
-<g class="up" style="animation-delay:.1s"><text x="80" y="200" class="eyebrow">nitinXjoshi</text></g>
-<g class="up" style="animation-delay:.25s">
-  <text x="76" y="290" class="h1" fill="url(#silver)">Built in</text>
-  <text x="76" y="376" class="h1" fill="url(#silver)">the dark.</text>
-  <text x="76" y="376" class="h1" fill="url(#sheen)" opacity=".35">the dark.</text>
+<g filter="url(#focus)">
+  <text x="46" y="168" class="name" fill="url(#silver)">{letters}</text>
 </g>
-<g class="up" style="animation-delay:.45s"><text x="80" y="432" class="sub">Systems, networks and the code between them.</text></g>
+<text x="46" y="168" class="name" fill="url(#sheen)" opacity=".55">{escape(name)}</text>
+<rect x="48" y="196" width="0" height="3" rx="1.5" fill="url(#rule)">
+  <animate attributeName="width" from="0" to="120" begin="1.1s" dur="1.1s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .2 1"/>
+</rect>
+<circle cx="48" cy="197.5" r="3.5" fill="#fff" opacity="0">
+  <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="3.5s" begin="2.4s" repeatCount="indefinite"/>
+  <animate attributeName="cx" values="48;168" dur="3.5s" begin="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .55 1"/>
+</circle>
+<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="22" fill="none" stroke="{PANEL_LINE}"/>
 '''
-    style = f'''.eyebrow{{font-size:21px;font-weight:600;fill:{MUTED};letter-spacing:.2px}}
-.h1{{font-size:88px;font-weight:700;letter-spacing:-2.6px}}
-.sub{{font-size:24px;font-weight:400;fill:{MUTED};letter-spacing:-.2px}}
-.art{{animation:drift 24s ease-in-out infinite alternate;transform-origin:890px 300px}}
-@keyframes drift{{from{{transform:scale(1)}}to{{transform:scale(1.06) translateY(-8px)}}}}'''
+    style = '''.name{font-size:72px;font-weight:700;letter-spacing:-2.8px}
+.art{animation:drift 22s ease-in-out infinite alternate;transform-origin:650px 150px}
+@keyframes drift{from{transform:scale(1)}to{transform:scale(1.05) translateY(-6px)}}'''
     return svg(W, H, body, style)
 
 
@@ -299,187 +338,185 @@ ICONS = {
 BUTTONS = [("github", "GitHub", "@nitinXjoshi", "#f5f5f7"),
            ("leetcode", "LeetCode", "@Nitin_Joshi77", "#ffa116"),
            ("linkedin", "LinkedIn", "Connect", "#0a84ff")]
+BTN_W, BTN_H = 272, 60   # three across = 816 + two ~4px spaces, fits the 840 column
 
 
 def render_button(key, title, handle, color):
-    bw, bh = 360, 84
-    body = (f'<rect x="1" y="1" width="{bw-2}" height="{bh-2}" rx="{(bh-2)/2}" fill="#1c1c1e" stroke="#3a3a3c"/>'
-            f'<circle cx="44" cy="{bh/2}" r="24" fill="{color}" fill-opacity=".14"/>'
-            f'<g transform="translate(32 {bh/2-12})"><path d="{ICONS[key]}" fill="{color}"/></g>'
-            f'<text x="84" y="38" style="font-size:21px;font-weight:600;fill:{TXT};letter-spacing:-.3px">{title}</text>'
-            f'<text x="84" y="61" style="font-size:15px;fill:{MUTED}">{escape(handle)}</text>'
-            f'<path d="M{bw-44} {bh/2-8} l8 8 -8 8" fill="none" stroke="{MUTED}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="nudge"/>')
-    style = '.nudge{animation:n 2.6s ease-in-out infinite} @keyframes n{50%{transform:translateX(4px)}}'
+    bw, bh = BTN_W, BTN_H
+    body = (f'<rect x=".5" y=".5" width="{bw-1}" height="{bh-1}" rx="16" fill="{PANEL}" stroke="{PANEL_LINE}"/>'
+            f'<rect x="12" y="12" width="36" height="36" rx="10" fill="{color}" fill-opacity=".14"/>'
+            f'<g transform="translate(21 21) scale(.75)"><path d="{ICONS[key]}" fill="{color}"/></g>'
+            f'<text x="60" y="28" style="font-size:15px;font-weight:600;fill:{TXT};letter-spacing:-.2px">{title}</text>'
+            f'<text x="60" y="45" style="font-size:12px;fill:{MUTED}">{escape(handle)}</text>'
+            f'<path d="M{bw-28} {bh/2-6} l6 6 -6 6" fill="none" stroke="{MUTED}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="nudge"/>')
+    style = '.nudge{animation:n 2.6s ease-in-out infinite} @keyframes n{50%{transform:translateX(3px)}}'
     return svg(bw, bh, body, style)
 
 
-# ------------------------------------------------------------------ leetcode section
+# ------------------------------------------------------------------ leetcode panel
 def render_leetcode(d):
     lc = d["leetcode"]
     s, t = lc["solved"], lc["total"]
-    parts = [f'<rect width="{W}" height="HEIGHT" fill="{BG}"/>', GRADS,
-             heading("LeetCode.", f"Live from @{LC_USER} · updated {d['updated']}")]
-    y = 100
+    parts = [heading("LeetCode.", f"@{LC_USER} · updated {d['updated']}")]
+    L, WIDE = P, 520
+    R, NARROW = P + WIDE + G, IW - WIDE - G
+    y = P + 56
 
     # solved + difficulty
-    inner = [f'<text x="48" y="{y+62}" class="lab">Problems solved</text>',
-             f'<text x="44" y="{y+168}" class="huge" fill="url(#lcg)">{fmt(s["All"])}</text>',
-             f'<text x="48" y="{y+206}" class="cap">of {fmt(t["All"])} on LeetCode</text>']
+    inner = [f'<text x="{L+22}" y="{y+36}" class="lab">Problems solved</text>',
+             f'<text x="{L+18}" y="{y+116}" class="huge" fill="url(#lcg)">{fmt(s["All"])}</text>',
+             f'<text x="{L+22}" y="{y+142}" class="cap">of {fmt(t["All"])} on LeetCode</text>',
+             f'<text x="{L+22}" y="{y+182}" class="fine">Global rank {fmt(lc["ranking"])}</text>']
+    bx, bw = L + 262, WIDE - 262 - 22
     for i, (k, col) in enumerate((("Easy", "#30d158"), ("Medium", "#ffd60a"), ("Hard", "#ff453a"))):
-        by = y + 84 + i * 66
-        inner.append(f'<text x="420" y="{by}" class="sm">{k}</text>'
-                     f'<text x="740" y="{by}" class="sm r"><tspan fill="{TXT}">{s[k]}</tspan> / {fmt(t[k])}</text>')
-        inner.append(bar(420, by + 14, 320, s[k] / max(s["All"], 1), col, .6 + i * .15))
-    inner.append(f'<text x="48" y="{y+262}" class="fine">Global rank {fmt(lc["ranking"])}</text>')
-    parts.append(tile(0, y, 788, 300, "".join(inner), .1))
+        by = y + 62 + i * 46
+        inner.append(f'<text x="{bx}" y="{by}" class="sm">{k}</text>'
+                     f'<text x="{bx+bw}" y="{by}" class="sm r"><tspan fill="{TXT}">{s[k]}</tspan> / {fmt(t[k])}</text>')
+        inner.append(bar(bx, by + 10, bw, s[k] / max(s["All"], 1), col, .6 + i * .15))
+    parts.append(tile(L, y, WIDE, 204, "".join(inner), .1))
 
     # acceptance ring
     acc = lc["ac_submissions"] / max(lc["submissions"], 1)
-    cx, cy, r = 804 + 198, y + 140, 70
+    cx, cy, r = R + NARROW / 2, y + 100, 46
     circ = 2 * 3.14159 * r
-    inner = (f'<text x="{804+44}" y="{y+62}" class="lab">Acceptance</text>'
-             f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{HAIR}" stroke-width="12"/>'
-             f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="url(#grn)" stroke-width="12" stroke-linecap="round" '
+    inner = (f'<text x="{R+22}" y="{y+36}" class="lab">Acceptance</text>'
+             f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{HAIR}" stroke-width="9"/>'
+             f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="url(#grn)" stroke-width="9" stroke-linecap="round" '
              f'stroke-dasharray="{circ:.1f}" stroke-dashoffset="{circ:.1f}" transform="rotate(-90 {cx} {cy})">'
              f'<animate attributeName="stroke-dashoffset" from="{circ:.1f}" to="{circ*(1-acc):.1f}" begin=".5s" dur="1.6s" fill="freeze" '
              f'calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .2 1"/></circle>'
-             f'<text x="{cx}" y="{cy+14}" class="mid" style="font-size:40px;font-weight:700;letter-spacing:-1.5px;fill:{TXT}">{100*acc:.0f}%</text>'
-             f'<text x="{804+44}" y="{y+262}" class="fine">{fmt(lc["ac_submissions"])} accepted of {fmt(lc["submissions"])} submissions</text>')
-    parts.append(tile(804, y, 396, 300, inner, .2))
+             f'<text x="{cx}" y="{cy+10}" class="mid" style="font-size:28px;font-weight:700;letter-spacing:-1px;fill:{TXT}">{100*acc:.0f}%</text>'
+             f'<text x="{cx}" y="{y+182}" class="fine mid">{fmt(lc["ac_submissions"])} accepted · {fmt(lc["submissions"])} submitted</text>')
+    parts.append(tile(R, y, NARROW, 204, inner, .2))
 
     # rating trend
-    y += 300 + G
+    y += 204 + G
     hist = lc["history"]
     peak = max((h[2] for h in hist), default=lc["rating"])
     top = f'Top {lc["top"]:.0f}% worldwide' if lc.get("top") and lc["top"] < 40 else f'{lc["contests"]} contests · peak {fmt(peak)}'
-    inner = [f'<text x="48" y="{y+62}" class="lab">Contest rating</text>',
-             f'<text x="44" y="{y+168}" class="huge" fill="url(#slv)">{fmt(lc["rating"])}</text>',
-             f'<text x="48" y="{y+206}" class="cap">{escape(top)}</text>']
+    inner = [f'<text x="{L+22}" y="{y+36}" class="lab">Contest rating</text>',
+             f'<text x="{L+18}" y="{y+116}" class="huge" fill="url(#slv)">{fmt(lc["rating"])}</text>',
+             f'<text x="{L+22}" y="{y+142}" class="cap">{escape(top)}</text>']
     if len(hist) >= 2:
-        x0, x1, ytop, ybot = 400, 748, y + 70, y + 220
+        x0, x1, ytop, ybot = L + 262, L + WIDE - 22, y + 44, y + 156
         lo, hi = min(h[2] for h in hist) - 8, max(h[2] for h in hist) + 8
         pts = [(x0 + (x1 - x0) * i / (len(hist) - 1), ybot - (ybot - ytop) * (h[2] - lo) / (hi - lo)) for i, h in enumerate(hist)]
         line = " ".join(f"{px:.1f},{py:.1f}" for px, py in pts)
         inner.append(f'<polygon points="{x0},{ybot} {line} {x1},{ybot}" fill="url(#area)" class="up" style="animation-delay:1.2s"/>')
-        inner.append(f'<polyline points="{line}" fill="none" stroke="#ff9f0a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" pathLength="1" class="draw"/>')
+        inner.append(f'<polyline points="{line}" fill="none" stroke="#ff9f0a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" pathLength="1" class="draw"/>')
         for px, py in pts[:-1]:
-            inner.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.5" fill="#000" stroke="#ff9f0a" stroke-width="2"/>')
+            inner.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3" fill="{TILE}" stroke="#ff9f0a" stroke-width="1.8"/>')
         lx, ly = pts[-1]
-        inner.append(f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="6" fill="#ff9f0a" class="pulse"/><circle cx="{lx:.1f}" cy="{ly:.1f}" r="6" fill="#ff9f0a"/>')
+        inner.append(f'<circle cx="{lx:.1f}" cy="{ly:.1f}" r="4.5" fill="#ff9f0a" class="pulse"/><circle cx="{lx:.1f}" cy="{ly:.1f}" r="4.5" fill="#ff9f0a"/>')
         first = dt.datetime.fromtimestamp(hist[0][1]).strftime("%b %Y")
         last = dt.datetime.fromtimestamp(hist[-1][1]).strftime("%b %Y")
-        inner.append(f'<text x="{x0}" y="{y+262}" class="fine">{first}</text><text x="{x1}" y="{y+262}" class="fine r">{last}</text>')
-    parts.append(tile(0, y, 788, 300, "".join(inner), .3))
-
-    # activity
-    parts.append(stat(804, y, 396, 300, "Active days", fmt(lc["active_days"]), f"since {lc['since']}", "url(#blu)", .4,
+        inner.append(f'<text x="{x0}" y="{y+182}" class="fine">{first}</text><text x="{x1}" y="{y+182}" class="fine r">{last}</text>')
+    parts.append(tile(L, y, WIDE, 204, "".join(inner), .3))
+    parts.append(stat(R, y, NARROW, 204, "Active days", fmt(lc["active_days"]), f"since {lc['since']}", "url(#blu)", .4,
                       fine=f"Longest daily streak · {lc['max_streak']} days"))
 
     # topics + recent
-    y += 300 + G
-    parts.append(bar_list(0, y, HALF, 330, "Top topics", lc["tags"][:5], "#ff9f0a", .5, note="problems"))
-    inner = [f'<text x="{HALF+G+40:.1f}" y="{y+58}" class="lab">Recently solved</text>']
+    y += 204 + G
+    parts.append(bar_list(L, y, HALF, 236, "Top topics", lc["tags"][:5], "#ff9f0a", .5, note="problems"))
+    X = L + HALF + G
+    inner = [f'<text x="{X+22:.1f}" y="{y+36}" class="lab">Recently solved</text>']
     for i, (title, ts) in enumerate(lc["recent"][:5]):
-        ry = y + 104 + i * 44
+        ry = y + 72 + i * 36
         when = dt.datetime.fromtimestamp(ts).strftime("%b %-d")
-        inner.append(f'<circle cx="{HALF+G+46:.1f}" cy="{ry-5}" r="4" fill="#30d158"/>'
-                     f'<text x="{HALF+G+62:.1f}" y="{ry}" class="smw">{escape(short(title, 44))}</text>'
-                     f'<text x="{W-40}" y="{ry}" class="sm r">{when}</text>')
+        inner.append(f'<circle cx="{X+26:.1f}" cy="{ry-4.5}" r="3" fill="#30d158"/>'
+                     f'<text x="{X+38:.1f}" y="{ry}" class="smw">{escape(short(title, 36))}</text>'
+                     f'<text x="{X+HALF-22:.1f}" y="{ry}" class="sm r">{when}</text>')
         if i < 4:
-            inner.append(f'<rect x="{HALF+G+40:.1f}" y="{ry+18}" width="{HALF-80:.1f}" height="1" fill="{HAIR}"/>')
-    parts.append(tile(HALF + G, y, HALF, 330, "".join(inner), .6))
+            inner.append(f'<rect x="{X+22:.1f}" y="{ry+14}" width="{HALF-44:.1f}" height="1" fill="{HAIR}"/>')
+    parts.append(tile(X, y, HALF, 236, "".join(inner), .6))
 
-    # languages
-    y += 330 + G
-    parts.append(split_bar(y, "Solved by language", lc["languages"], .7, unit="n"))
-    H = y + 172 + 8
-    return svg(W, H, "".join(parts).replace("HEIGHT", str(H)), BASE_STYLE)
+    y += 236 + G
+    parts.append(split_bar(L, y, "Solved by language", lc["languages"], .7, unit="n"))
+    H = y + 108 + P
+    return panel(H, "".join(parts))
 
 
-# ------------------------------------------------------------------ github section
+# ------------------------------------------------------------------ github panel
 def render_github(d):
     gh = d["github"]
     cur, longest = streaks(gh["days"])
-    parts = [f'<rect width="{W}" height="HEIGHT" fill="{BG}"/>', GRADS,
-             heading("GitHub.", f"Last 12 months · updated {d['updated']}")]
-    y = 100
-    tw = (W - 2 * G) / 3
-    parts.append(stat(0, y, tw, 250, "Contributions", fmt(gh["contributions"]), "in the last year", "url(#blu)", .1,
-                      fine=f'{plural(gh["commits"], "commit")} · {plural(gh["prs"], "PR")} · {plural(gh["issues"], "issue")}'))
-    parts.append(stat(tw + G, y, tw, 250, "Streak", str(cur), f"day{'s' if cur != 1 else ''} current", "url(#vio)", .2,
-                      fine=f"Longest streak · {longest} days"))
-    parts.append(stat(2 * (tw + G), y, tw, 250, "Repositories", fmt(gh["repos"]), "public", "url(#slv)", .3,
-                      fine=f'{plural(gh["followers"], "follower")} · {plural(gh["stars"], "star")} · {plural(gh["forks"], "fork")}'))
+    L = P
+    parts = [heading("GitHub.", f"Last 12 months · updated {d['updated']}")]
+    y = P + 56
+    for i, (lab, big, cap, fill, fine) in enumerate([
+            ("Contributions", fmt(gh["contributions"]), "in the last year", "url(#blu)",
+             f'{plural(gh["commits"], "commit")} · {plural(gh["prs"], "PR")} · {plural(gh["issues"], "issue")}'),
+            ("Streak", str(cur), f"day{'s' if cur != 1 else ''} current", "url(#vio)", f"Longest · {longest} days"),
+            ("Repositories", fmt(gh["repos"]), "public", "url(#slv)",
+             f'{plural(gh["followers"], "follower")} · {plural(gh["stars"], "star")}')]):
+        parts.append(stat(L + i * (THIRD + G), y, THIRD, 168, lab, big, cap, fill, .1 + i * .08, fine=fine))
 
-    # weekday rhythm
-    y += 250 + G
+    # weekly rhythm + top repos
+    y += 168 + G
     wk = [0] * 7
     for date, n in gh["days"]:
         wk[(dt.date.fromisoformat(date).weekday() + 1) % 7] += n
     names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
     best = max(range(7), key=lambda i: wk[i])
     mx = max(wk) or 1
-    inner = [f'<text x="40" y="{y+58}" class="lab">Weekly rhythm</text>',
-             f'<text x="{HALF-40:.1f}" y="{y+58}" class="sm r">Most active on {names[best]}s</text>']
-    colw = (HALF - 80) / 7
+    inner = [f'<text x="{L+22}" y="{y+36}" class="lab">Weekly rhythm</text>',
+             f'<text x="{L+HALF-22:.1f}" y="{y+36}" class="sm r">Most active on {names[best]}s</text>']
+    colw = (HALF - 44) / 7
     for i in range(7):
-        bh = max(150 * wk[i] / mx, 6)
-        bx = 40 + i * colw + colw * .2
+        bh = max(130 * wk[i] / mx, 5)
+        bx = L + 22 + i * colw + colw * .22
         fill = "url(#blu)" if i == best else "#3a3a3c"
-        inner.append(f'<rect x="{bx:.1f}" y="{y+270-bh:.1f}" width="{colw*.6:.1f}" height="{bh:.1f}" rx="8" fill="{fill}" '
+        inner.append(f'<rect x="{bx:.1f}" y="{y+196-bh:.1f}" width="{colw*.56:.1f}" height="{bh:.1f}" rx="6" fill="{fill}" '
                      f'class="col" style="animation-delay:{.4+i*.06:.2f}s"/>'
-                     f'<text x="{bx+colw*.3:.1f}" y="{y+300}" class="sm mid">{names[i][0]}</text>')
-    parts.append(tile(0, y, HALF, 330, "".join(inner), .4))
-    parts.append(bar_list(HALF + G, y, HALF, 330, "Most active repositories", gh["top_repos"][:5], "#0a84ff", .5, note="commits"))
+                     f'<text x="{bx+colw*.28:.1f}" y="{y+218}" class="sm mid">{names[i][0]}</text>')
+    parts.append(tile(L, y, HALF, 236, "".join(inner), .35))
+    parts.append(bar_list(L + HALF + G, y, HALF, 236, "Most active repositories", gh["top_repos"][:5], "#0a84ff", .45, note="commits"))
 
-    y += 330 + G
-    parts.append(split_bar(y, "Languages across repositories", gh["languages"], .6))
-    H = y + 172 + 8
-    return svg(W, H, "".join(parts).replace("HEIGHT", str(H)), BASE_STYLE)
-
-
-# ------------------------------------------------------------------ calendar
-def render_calendar(d):
-    gh = d["github"]
+    # contribution calendar
+    y += 236 + G
     days = gh["days"]
-    first = dt.date.fromisoformat(days[0][0])
-    offset = (first.weekday() + 1) % 7  # GitHub weeks start on Sunday
-    mx = max((n for _, n in days), default=0) or 1
-    levels = ["#1c1c1e", "#3a3a3c", "#636366", "#aeaeb2", "#f5f5f7"]
-    cell, gap, top = 17, 5, 96
+    offset = (dt.date.fromisoformat(days[0][0]).weekday() + 1) % 7  # weeks start on Sunday
     cols = (len(days) + offset + 6) // 7
-    left = (W - cols * (cell + gap) + gap) / 2
-    cells, months, seen = [], [], set()
+    step = (IW - 44 + 3) / cols
+    cell = step - 3
+    peak = max((n for _, n in days), default=0) or 1
+    levels = ["#1f1f22", "#3a3a3c", "#636366", "#aeaeb2", "#f5f5f7"]
+    top = y + 72
+    inner = [f'<text x="{L+22}" y="{y+36}" class="lab">{fmt(gh["contributions"])} contributions in the last year</text>',
+             f'<g transform="translate({L+IW-22-5*15-58} {y+26})"><text x="0" y="10" class="fine">Less</text>'
+             + "".join(f'<rect x="{30+i*15}" y="0" width="11" height="11" rx="3" fill="{c}"/>' for i, c in enumerate(levels))
+             + f'<text x="{30+5*15+4}" y="10" class="fine">More</text></g>']
+    seen = set()
     for i, (date, n) in enumerate(days):
         c, r = divmod(i + offset, 7)
-        lvl = 0 if n == 0 else min(4, 1 + int(3 * n / mx))
-        x, y = left + c * (cell + gap), top + r * (cell + gap)
-        cells.append(f'<rect x="{x:.1f}" y="{y}" width="{cell}" height="{cell}" rx="4.5" fill="{levels[lvl]}" '
-                     f'class="c" style="animation-delay:{c*0.018:.3f}s"/>')
+        lvl = 0 if n == 0 else min(4, 1 + int(3 * n / peak))
+        x, cy = L + 22 + c * step, top + r * step
+        inner.append(f'<rect x="{x:.1f}" y="{cy:.1f}" width="{cell:.1f}" height="{cell:.1f}" rx="2.5" fill="{levels[lvl]}" '
+                     f'class="c" style="animation-delay:{.5+c*0.015:.3f}s"/>')
         dd = dt.date.fromisoformat(date)
         if dd.day <= 7 and r == 0 and (dd.year, dd.month) not in seen:
             seen.add((dd.year, dd.month))
-            months.append(f'<text x="{x:.1f}" y="{top-14}" class="m">{dd.strftime("%b")}</text>')
-    H = top + 7 * (cell + gap) + 40
-    body = (f'<rect width="{W}" height="{H}" fill="{BG}"/>'
-            f'<g class="up"><text x="4" y="46" class="sec">{fmt(gh["contributions"])} contributions.</text>'
-            f'<text x="{W-4}" y="46" class="note">Last 12 months · updated {d["updated"]}</text></g>'
-            + "".join(months) + "".join(cells))
-    style = f'''.sec{{font-size:34px;font-weight:700;fill:{TXT};letter-spacing:-1px}}
-.note{{font-size:15px;fill:{MUTED};text-anchor:end}} .m{{font-size:13px;fill:{MUTED}}}
-.c{{animation:pop .6s ease-out both}} @keyframes pop{{from{{opacity:0}}}}'''
-    return svg(W, H, body, style)
+            inner.append(f'<text x="{x:.1f}" y="{top-8}" class="fine">{dd.strftime("%b")}</text>')
+    cal_h = 72 + 7 * step + 18
+    parts.append(tile(L, y, IW, cal_h, "".join(inner), .5))
+
+    y += cal_h + G
+    parts.append(split_bar(L, y, "Languages across repositories", gh["languages"], .6))
+    H = y + 108 + P
+    return panel(H, "".join(parts))
 
 
 def main():
     data = load_data()
-    out = {"hero.svg": render_hero(), "leetcode.svg": render_leetcode(data),
-           "github.svg": render_github(data), "contributions.svg": render_calendar(data)}
+    out = {"hero.svg": render_hero(), "leetcode.svg": render_leetcode(data), "github.svg": render_github(data)}
     for key, title, handle, color in BUTTONS:
         out[f"btn-{key}.svg"] = render_button(key, title, handle, color)
     for name, content in out.items():
         open(os.path.join(ASSETS, name), "w").write(content)
         print("wrote", name)
+    stale = os.path.join(ASSETS, "contributions.svg")  # merged into github.svg
+    if os.path.exists(stale):
+        os.remove(stale)
 
 
 if __name__ == "__main__":
