@@ -281,7 +281,13 @@ def render_hero():
                                (760, 1.2, 70, 10, 3), (805, .7, 40, 9, 6), (560, .9, 110, 13, 5), (735, 1, 50, 9.5, 7)])
     body = f'''
 <defs>
+  <image id="art" href="data:image/webp;base64,{img}" x="0" y="0" width="673" height="1200"/>
   <clipPath id="card"><rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="22"/></clipPath>
+  <filter id="haze" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="2"/></filter>
+  <linearGradient id="mfade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/></linearGradient>
+  <mask id="figmask" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}"><rect x="{ix}" y="0" width="{W-ix}" height="{H}" fill="url(#mfade)"/></mask>
+  <linearGradient id="read" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".82"/><stop offset=".45" stop-color="#000" stop-opacity=".55"/><stop offset=".75" stop-color="#000" stop-opacity="0"/></linearGradient>
+  <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>
   <linearGradient id="fadeL" x1="0" x2="1"><stop offset="0" stop-color="#000"/><stop offset=".25" stop-color="#000" stop-opacity="0"/></linearGradient>
   <linearGradient id="fadeB" x1="0" y1="0" x2="0" y2="1"><stop offset=".9" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></linearGradient>
   <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a1a1a6"/></linearGradient>
@@ -301,13 +307,14 @@ def render_hero():
 </defs>
 <g clip-path="url(#card)">
   <rect width="{W}" height="{H}" fill="#000"/>
+  <g class="bg" opacity=".5"><use href="#art" filter="url(#haze)" transform="translate(930 -40) scale(-1.45 1.45)"/></g>
+  <rect width="{W}" height="{H}" fill="url(#read)"/>
   <circle cx="{tip[0]+10:.1f}" cy="160" r="200" fill="url(#halo)"><animate attributeName="r" values="180;230;180" dur="8s" repeatCount="indefinite"/></circle>
-  <g class="art"><image href="data:image/webp;base64,{img}" x="{ix}" y="{iy}" width="{iw}" height="{iw*1200/673:.0f}"/></g>
+  <g mask="url(#figmask)"><g class="art"><use href="#art" transform="translate({ix} {iy}) scale({s:.4f})"/></g></g>
   <line x1="{hilt[0]:.1f}" y1="{hilt[1]:.1f}" x2="{tip[0]:.1f}" y2="{tip[1]:.1f}" stroke="url(#gleam)" stroke-width="5" stroke-linecap="round" filter="url(#soft)"/>
   <line x1="{hilt[0]:.1f}" y1="{hilt[1]:.1f}" x2="{tip[0]:.1f}" y2="{tip[1]:.1f}" stroke="url(#gleam)" stroke-width="1.6" stroke-linecap="round"/>
-  <rect x="0" y="0" width="{ix}" height="{H}" fill="#000"/>
-  <rect x="{ix-1}" y="0" width="{W-ix+1}" height="{H}" fill="url(#fadeL)"/>
-  <rect x="{ix-40}" y="0" width="{W-ix+40}" height="{H}" fill="url(#fadeB)"/>
+  <rect width="{W}" height="{H}" fill="url(#fadeB)"/>
+  <rect width="{W}" height="{H}" fill="url(#vig)"/>
   {embers}
 </g>
 <g filter="url(#focus)">
@@ -324,6 +331,8 @@ def render_hero():
 <rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="22" fill="none" stroke="{PANEL_LINE}"/>
 '''
     style = '''.name{font-size:72px;font-weight:700;letter-spacing:-2.8px}
+.bg{animation:pan 30s ease-in-out infinite alternate}
+@keyframes pan{from{transform:translateX(0)}to{transform:translateX(-30px)}}
 .art{animation:drift 22s ease-in-out infinite alternate;transform-origin:717px 200px}
 @keyframes drift{from{transform:scale(1)}to{transform:scale(1.05) translateY(-6px)}}'''
     return svg(W, H, body, style)
