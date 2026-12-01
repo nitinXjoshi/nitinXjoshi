@@ -1,10 +1,38 @@
 {
  "github": {
+  "created": "2025-06-24",
   "followers": 14,
+  "following": 23,
   "repos": 11,
   "stars": 0,
+  "forks": 1,
   "commits": 58,
   "prs": 4,
+  "issues": 1,
+  "reviews": 0,
+  "repos_committed": 13,
+  "top_repos": [
+   [
+    "gdg_cloud",
+    23
+   ],
+   [
+    "PRATIN",
+    10
+   ],
+   [
+    "SerpAPI",
+    6
+   ],
+   [
+    "nitinXjoshi",
+    4
+   ],
+   [
+    "Fake-News-detection-Machine-learning-model",
+    4
+   ]
+  ],
   "contributions": 75,
   "languages": [
    [
@@ -1520,10 +1548,235 @@
    "Medium": 2154,
    "Hard": 995
   },
+  "ac_submissions": 323,
+  "submissions": 396,
   "ranking": 883775,
   "rating": 1483,
   "contests": 8,
-  "top": 50.22
+  "top": 50.22,
+  "history": [
+   [
+    "Weekly Contest 484",
+    1768098600,
+    1464
+   ],
+   [
+    "Weekly Contest 487",
+    1769913000,
+    1486
+   ],
+   [
+    "Weekly Contest 488",
+    1770517800,
+    1492
+   ],
+   [
+    "Weekly Contest 489",
+    1771122600,
+    1472
+   ],
+   [
+    "Weekly Contest 490",
+    1771727400,
+    1479
+   ],
+   [
+    "Weekly Contest 491",
+    1772332200,
+    1487
+   ],
+   [
+    "Weekly Contest 492",
+    1772937000,
+    1492
+   ],
+   [
+    "Weekly Contest 495",
+    1774751400,
+    1483
+   ]
+  ],
+  "active_days": 79,
+  "max_streak": 10,
+  "since": 2025,
+  "languages": [
+   [
+    "Python",
+    116
+   ],
+   [
+    "C",
+    82
+   ],
+   [
+    "Java",
+    43
+   ],
+   [
+    "C++",
+    13
+   ],
+   [
+    "JavaScript",
+    2
+   ],
+   [
+    "Go",
+    1
+   ]
+  ],
+  "tags": [
+   [
+    "Array",
+    96
+   ],
+   [
+    "Math",
+    72
+   ],
+   [
+    "String",
+    65
+   ],
+   [
+    "Hash Table",
+    37
+   ],
+   [
+    "Simulation",
+    21
+   ],
+   [
+    "Sorting",
+    20
+   ],
+   [
+    "Dynamic Programming",
+    19
+   ],
+   [
+    "Two Pointers",
+    16
+   ],
+   [
+    "Bit Manipulation",
+    15
+   ],
+   [
+    "Greedy",
+    10
+   ],
+   [
+    "Enumeration",
+    9
+   ],
+   [
+    "Recursion",
+    7
+   ],
+   [
+    "Backtracking",
+    6
+   ],
+   [
+    "Tree",
+    6
+   ],
+   [
+    "Binary Tree",
+    6
+   ],
+   [
+    "Depth-First Search",
+    6
+   ],
+   [
+    "Sliding Window",
+    6
+   ],
+   [
+    "Matrix",
+    6
+   ],
+   [
+    "Game Theory",
+    5
+   ],
+   [
+    "Binary Search",
+    5
+   ],
+   [
+    "Stack",
+    5
+   ],
+   [
+    "Breadth-First Search",
+    3
+   ],
+   [
+    "Linked List",
+    3
+   ],
+   [
+    "Ordered Set",
+    2
+   ],
+   [
+    "Brainteaser",
+    2
+   ],
+   [
+    "Queue",
+    2
+   ],
+   [
+    "Divide and Conquer",
+    1
+   ],
+   [
+    "Trie",
+    1
+   ],
+   [
+    "Union-Find",
+    1
+   ],
+   [
+    "Segment Tree",
+    1
+   ],
+   [
+    "Monotonic Stack",
+    1
+   ],
+   [
+    "Monotonic Queue",
+    1
+   ]
+  ],
+  "recent": [
+   [
+    "Smallest Index With Digit Sum Equal to Index",
+    1790223244
+   ],
+   [
+    "Find X Value of Array I",
+    1789969631
+   ],
+   [
+    "Reverse Degree of a String",
+    1789884971
+   ],
+   [
+    "Maximum Number of Non-Overlapping Substrings",
+    1789744231
+   ],
+   [
+    "Find Two Non-overlapping Sub-arrays Each With Target Sum",
+    1789620647
+   ]
+  ]
  },
  "updated": "2026-12-01"
 }
