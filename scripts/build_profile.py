@@ -267,7 +267,7 @@ def render_hero():
     H = 300
     img = base64.b64encode(open(os.path.join(ASSETS, "src", "rider.webp"), "rb").read()).decode()
     # artwork placement (source is 673x1200); the sword runs from the hilt to the tip
-    ix, iy, iw = 470, -14, 370
+    ix, iy, iw = 590, -8, 250
     s = iw / 673
     hilt, tip = (ix + 258 * s, iy + 318 * s), (ix + 300 * s, iy + 18 * s)
     name = "Nitin Joshi"
