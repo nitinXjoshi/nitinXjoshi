@@ -6,7 +6,7 @@
   "repos": 11,
   "stars": 0,
   "forks": 1,
-  "commits": 63,
+  "commits": 64,
   "prs": 4,
   "issues": 1,
   "reviews": 0,
@@ -17,12 +17,12 @@
     23
    ],
    [
-    "PRATIN",
+    "nitinXjoshi",
     10
    ],
    [
-    "nitinXjoshi",
-    9
+    "PRATIN",
+    10
    ],
    [
     "SerpAPI",
@@ -33,7 +33,7 @@
     4
    ]
   ],
-  "contributions": 80,
+  "contributions": 81,
   "languages": [
    [
     "JavaScript",
@@ -1531,7 +1531,7 @@
    ],
    [
     "2026-12-01",
-    8
+    9
    ]
   ]
  },
