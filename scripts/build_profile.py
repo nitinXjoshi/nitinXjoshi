@@ -264,10 +264,10 @@ def heading(title, sub):
 
 # ------------------------------------------------------------------ hero
 def render_hero():
-    H = 300
+    H = 400
     img = base64.b64encode(open(os.path.join(ASSETS, "src", "rider.webp"), "rb").read()).decode()
     # artwork placement (source is 673x1200); the sword runs from the hilt to the tip
-    ix, iy, iw = 590, -8, 250
+    ix, iy, iw = 594, -8, 246
     s = iw / 673
     hilt, tip = (ix + 258 * s, iy + 318 * s), (ix + 300 * s, iy + 18 * s)
     name = "Nitin Joshi"
@@ -282,8 +282,8 @@ def render_hero():
     body = f'''
 <defs>
   <clipPath id="card"><rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="22"/></clipPath>
-  <linearGradient id="fadeL" x1="0" x2="1"><stop offset="0" stop-color="#000"/><stop offset=".08" stop-color="#000"/><stop offset=".62" stop-color="#000" stop-opacity="0"/></linearGradient>
-  <linearGradient id="fadeB" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient>
+  <linearGradient id="fadeL" x1="0" x2="1"><stop offset="0" stop-color="#000"/><stop offset=".25" stop-color="#000" stop-opacity="0"/></linearGradient>
+  <linearGradient id="fadeB" x1="0" y1="0" x2="0" y2="1"><stop offset=".9" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".8"/></linearGradient>
   <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a1a1a6"/></linearGradient>
   <linearGradient id="sheen" x1="0" x2="1">
     <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
@@ -301,8 +301,8 @@ def render_hero():
 </defs>
 <g clip-path="url(#card)">
   <rect width="{W}" height="{H}" fill="#000"/>
-  <circle cx="{tip[0]+10:.1f}" cy="120" r="200" fill="url(#halo)"><animate attributeName="r" values="180;230;180" dur="8s" repeatCount="indefinite"/></circle>
-  <g class="art"><image href="data:image/webp;base64,{img}" x="{ix}" y="{iy}" width="{iw}" height="{iw*1200/673:.0f}" opacity=".7"/></g>
+  <circle cx="{tip[0]+10:.1f}" cy="160" r="200" fill="url(#halo)"><animate attributeName="r" values="180;230;180" dur="8s" repeatCount="indefinite"/></circle>
+  <g class="art"><image href="data:image/webp;base64,{img}" x="{ix}" y="{iy}" width="{iw}" height="{iw*1200/673:.0f}"/></g>
   <line x1="{hilt[0]:.1f}" y1="{hilt[1]:.1f}" x2="{tip[0]:.1f}" y2="{tip[1]:.1f}" stroke="url(#gleam)" stroke-width="5" stroke-linecap="round" filter="url(#soft)"/>
   <line x1="{hilt[0]:.1f}" y1="{hilt[1]:.1f}" x2="{tip[0]:.1f}" y2="{tip[1]:.1f}" stroke="url(#gleam)" stroke-width="1.6" stroke-linecap="round"/>
   <rect x="0" y="0" width="{ix}" height="{H}" fill="#000"/>
@@ -311,20 +311,20 @@ def render_hero():
   {embers}
 </g>
 <g filter="url(#focus)">
-  <text x="46" y="168" class="name" fill="url(#silver)">{letters}</text>
+  <text x="46" y="218" class="name" fill="url(#silver)">{letters}</text>
 </g>
-<text x="46" y="168" class="name" fill="url(#sheen)" opacity=".55">{escape(name)}</text>
-<rect x="48" y="196" width="0" height="3" rx="1.5" fill="url(#rule)">
+<text x="46" y="218" class="name" fill="url(#sheen)" opacity=".55">{escape(name)}</text>
+<rect x="48" y="246" width="0" height="3" rx="1.5" fill="url(#rule)">
   <animate attributeName="width" from="0" to="120" begin="1.1s" dur="1.1s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .2 1"/>
 </rect>
-<circle cx="48" cy="197.5" r="3.5" fill="#fff" opacity="0">
+<circle cx="48" cy="247.5" r="3.5" fill="#fff" opacity="0">
   <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.85;1" dur="3.5s" begin="2.4s" repeatCount="indefinite"/>
   <animate attributeName="cx" values="48;168" dur="3.5s" begin="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".45 0 .55 1"/>
 </circle>
 <rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="22" fill="none" stroke="{PANEL_LINE}"/>
 '''
     style = '''.name{font-size:72px;font-weight:700;letter-spacing:-2.8px}
-.art{animation:drift 22s ease-in-out infinite alternate;transform-origin:650px 150px}
+.art{animation:drift 22s ease-in-out infinite alternate;transform-origin:717px 200px}
 @keyframes drift{from{transform:scale(1)}to{transform:scale(1.05) translateY(-6px)}}'''
     return svg(W, H, body, style)
 
