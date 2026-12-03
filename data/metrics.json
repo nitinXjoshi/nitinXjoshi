@@ -3,14 +3,14 @@
   "created": "2025-06-24",
   "followers": 14,
   "following": 23,
-  "repos": 11,
+  "repos": 12,
   "stars": 0,
   "forks": 1,
-  "commits": 69,
+  "commits": 71,
   "prs": 4,
   "issues": 1,
   "reviews": 0,
-  "repos_committed": 13,
+  "repos_committed": 14,
   "top_repos": [
    [
     "gdg_cloud",
@@ -33,23 +33,23 @@
     4
    ]
   ],
-  "contributions": 86,
+  "contributions": 88,
   "languages": [
    [
     "JavaScript",
-    526644
+    545072
    ],
    [
     "Python",
-    432983
+    446231
+   ],
+   [
+    "HTML",
+    123247
    ],
    [
     "CSS",
     65850
-   ],
-   [
-    "HTML",
-    50720
    ],
    [
     "Solidity",
@@ -1479,7 +1479,7 @@
    ],
    [
     "2026-11-18",
-    2
+    3
    ],
    [
     "2026-11-19",
@@ -1531,26 +1531,34 @@
    ],
    [
     "2026-12-01",
-    14
+    15
+   ],
+   [
+    "2026-12-02",
+    0
+   ],
+   [
+    "2026-12-03",
+    0
    ]
   ]
  },
  "leetcode": {
   "solved": {
    "All": 201,
-   "Easy": 127,
-   "Medium": 59,
+   "Easy": 126,
+   "Medium": 60,
    "Hard": 15
   },
   "total": {
-   "All": 4128,
-   "Easy": 979,
-   "Medium": 2154,
-   "Hard": 995
+   "All": 4129,
+   "Easy": 978,
+   "Medium": 2155,
+   "Hard": 996
   },
   "ac_submissions": 323,
   "submissions": 396,
-  "ranking": 883775,
+  "ranking": 884581,
   "rating": 1483,
   "contests": 8,
   "top": 50.22,
@@ -1778,5 +1786,5 @@
    ]
   ]
  },
- "updated": "2026-12-01"
+ "updated": "2026-12-03"
 }
