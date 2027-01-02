@@ -1544,6 +1544,10 @@
    [
     "2027-01-01",
     0
+   ],
+   [
+    "2027-01-02",
+    0
    ]
   ]
  },
@@ -1562,10 +1566,10 @@
   },
   "ac_submissions": 323,
   "submissions": 396,
-  "ranking": 897253,
+  "ranking": 897744,
   "rating": 1483,
   "contests": 8,
-  "top": 50.24,
+  "top": 50.28,
   "history": [
    [
     "Weekly Contest 484",
@@ -1608,7 +1612,7 @@
     1483
    ]
   ],
-  "active_days": 77,
+  "active_days": 76,
   "max_streak": 10,
   "since": 2025,
   "languages": [
@@ -1790,5 +1794,5 @@
    ]
   ]
  },
- "updated": "2027-01-01"
+ "updated": "2027-01-02"
 }
